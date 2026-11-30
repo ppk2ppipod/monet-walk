@@ -7,7 +7,7 @@ const P = (name, look, beh, lines, extra = {}) => ({ name, look, day: beh, night
 const white = '#f4f2ee';
 export const NPC_DEFS = [
   // --- 양산을 든 여인 (언덕 위) ---
-  P('양산을 든 카미유', { dress: white, hat: 'bonnet', hatColor: '#f6f0dc', hair: '#4a3020', parasol: true, parasolColor: '#f0f4ec' }, { kind: 'stand', at: [HILL.x, HILL.z], face: 0.6 },
+  P('양산을 든 카미유', { dress: white, hat: 'straw', hatColor: '#f4ecd0', hair: '#4a3020', parasol: true, parasolColor: '#f0f4ec' }, { kind: 'stand', at: [HILL.x, HILL.z], face: 0.6 },
     ['바람이 참 좋지요? 양산이 날아갈 것만 같아요.', '클로드는 저더러 움직이지 말라는데, 구름은 저렇게 빨리 지나가는걸요.']),
   P('어린 장', { coat: '#f0ece0', pants: '#e8e2d2', hat: 'straw', hair: '#8a6a3a', skin: '#f0c8a8', scale: 0.62 }, { kind: 'stand', at: [HILL.x - 4.2, HILL.z - 1.8], face: 0.8 },
     ['엄마 치마가 깃발처럼 펄럭여요!']),

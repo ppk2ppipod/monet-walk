@@ -91,12 +91,12 @@ const SCENES = [
     ],
   },
   {
-    name: '양산을 든 여인', sub: "La Femme à l’ombrelle · 1875", hour: 13, spawn: [HILL.x + 5.5, HILL.z + 10], face: [HILL.x, HILL.z], show: ['p_hill'], pitch: -0.28, dist: 6,
+    name: '양산을 든 여인', sub: "La Femme à l’ombrelle · 1875", hour: 13, spawn: [HILL.x + 3.4, HILL.z + 5.2], face: [HILL.x, HILL.z], show: ['p_hill'], pitch: 0.12, dist: 4,
     bound: circle(HILL.x, HILL.z, 20),
     tour: [
-      { p: [HILL.x + 5.5, HILL.z + 10], look: [HILL.x, terrainH(HILL.x, HILL.z) + 1.5, HILL.z], wait: 10 },
-      { p: [HILL.x - 6, HILL.z + 8], look: [HILL.x - 1, terrainH(HILL.x, HILL.z) + 1.6, HILL.z], wait: 10 },
-      { p: [HILL.x + 9, HILL.z + 3], look: [HILL.x - 2, terrainH(HILL.x, HILL.z) + 1.3, HILL.z - 1], wait: 10 },
+      { p: [HILL.x + 3.4, HILL.z + 5.2], look: [HILL.x, terrainH(HILL.x, HILL.z) + 2.3, HILL.z], wait: 10 },      // 원작처럼 언덕 아래에서 올려다본다
+      { p: [HILL.x - 4.2, HILL.z + 4.6], look: [HILL.x, terrainH(HILL.x, HILL.z) + 2.2, HILL.z], wait: 10 },
+      { p: [HILL.x + 5.6, HILL.z + 1.6], look: [HILL.x - 0.5, terrainH(HILL.x, HILL.z) + 2.0, HILL.z], wait: 10 },
     ],
   },
   {
@@ -164,7 +164,7 @@ const SCENES = [
     ],
   },
   {
-    name: '에트르타 절벽', sub: "Les Falaises d’Étretat · 1880년대", hour: 17.5, spawn: [ETRETAT.x + 12, ETRETAT.z + 10], face: [ETRETAT.x - 55, ETRETAT.z - 52], show: ['etretat'], spawnY: ETRETAT.y, pitch: -0.1, dist: 6,
+    name: '에트르타 절벽', sub: "Les Falaises d’Étretat · 1880년대", hour: 17.5, sky: { dusk: 0.95, night: 0.08, sun: [-1, 0.13, -0.42] }, spawn: [ETRETAT.x + 12, ETRETAT.z + 10], face: [ETRETAT.x - 55, ETRETAT.z - 52], show: ['etretat'], spawnY: ETRETAT.y, pitch: -0.1, dist: 6,
     bound: rectBound(ETRETAT.x - 28, ETRETAT.x + 34, ETRETAT.z - 30, ETRETAT.z + 26),
     tour: [
       { p: [ETRETAT.x + 12, ETRETAT.z + 10], look: [ETRETAT.x - 50, ETRETAT.y + 18, ETRETAT.z - 54], wait: 10 },
@@ -173,7 +173,7 @@ const SCENES = [
     ],
   },
   {
-    name: '베니스 대운하', sub: "Le Grand Canal · 1908", hour: 10.5, spawn: [VENICE.x + 4, VENICE.z + 12], face: [VENICE.x + 34, VENICE.z - 64], show: ['venice'], spawnY: VENICE.y, pitch: -0.08, dist: 5.5,
+    name: '베니스 대운하', sub: "Le Grand Canal · 1908", hour: 10.5, spawn: [VENICE.x + 4, VENICE.z + 12], face: [VENICE.x + 34, VENICE.z - 64], show: ['venice'], spawnY: VENICE.y, pitch: -0.08, dist: 5.5, fog: [80, 520],
     bound: rectBound(VENICE.x - 28, VENICE.x + 28, VENICE.z + 7, VENICE.z + 21),
     tour: [
       { p: [VENICE.x + 4, VENICE.z + 12], look: [VENICE.x + 34, VENICE.y + 16, VENICE.z - 64], wait: 10 },

@@ -90,7 +90,7 @@ export function makeSkyStrokes(U, count = 13000, big = 1) {
         vec3 B=cross(p0,T);
         float len=0.046*(0.7+0.6*aSeed.y)*uBig, wid=0.034*(0.75+0.5*aSeed.x)*uBig;
         float sa=acos(clamp(dot(p0,uSun),-1.0,1.0)), ma=acos(clamp(dot(p0,uMoon),-1.0,1.0));
-        float sc=smoothstep(-0.05,0.04,p0.y)*smoothstep(0.05,0.10,mix(sa,ma,uNight));   // 해·달 원반은 비워 둔다
+        float sc=smoothstep(-0.05,0.04,p0.y)*smoothstep(0.05,0.10,uNight<0.5?sa:ma);   // 해·달 원반은 비워 둔다
         vec3 col=skyCol(p0, cloudN(p0)+(aSeed.x-0.5)*0.10, 0.0);
         col*=0.955+0.09*aSeed.y;
         // 섞지 않고 나란히 찍은 색: 분홍·연보라·연노랑 점이 드문드문

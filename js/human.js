@@ -220,10 +220,10 @@ export function makeHuman(look) {
   }
   if (L.lantern) mesh(G('lantern', () => new THREE.BoxGeometry(0.11, 0.15, 0.11)), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 1.8, 0.7) }), 0, -0.16, 0, bones[B.handR]);
   if (L.parasol) {   // 양산: 든 손에서 위로 뻗은 대와 둥근 갓
-    const pg = new THREE.Group(); pg.position.set(0, -0.04, 0); pg.rotation.set(0.45, 0, 0.12); bones[B.handR].add(pg);
+    const pg = new THREE.Group(); pg.position.set(-0.2, 1.08, 0.3); pg.rotation.set(-0.2, 0, -0.12); bones[B.chest].add(pg);   // 몸통에 붙여 늘 머리 위에 곧게 선다 (손은 대를 잡는 자세)
     mesh(G('pstick', () => new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6)), flat('#7a5a3a'), 0, -0.5, 0, pg);
     const cm = G('pcan' + (L.parasolColor || ''), () => { const d = flat(L.parasolColor || '#f4f2ea').clone(); d.side = THREE.DoubleSide; return d; });
-    const can = mesh(G('pcanopy', () => new THREE.ConeGeometry(0.56, 0.2, 14, 1, true)), cm, 0, -0.98, 0, pg); can.rotation.x = Math.PI;
+    const can = mesh(G('pcanopy', () => new THREE.ConeGeometry(0.62, 0.22, 16, 1, true)), cm, 0, -0.08, 0, pg);
   }
   root.scale.setScalar(L.scale || 1);
 
