@@ -182,7 +182,7 @@ const SCENES = [
     ],
   },
   {
-    name: '황혼의 산 조르조 마조레', sub: "Saint-Georges Majeur au crépuscule · 1908", hour: 17.9, spawn: [VENICE.x - 18, VENICE.z + 12], face: [VENICE.x - 112, VENICE.z - 8], show: ['venice'], spawnY: VENICE.y, pitch: -0.06, dist: 5.5,
+    name: '황혼의 산 조르조 마조레', sub: "Saint-Georges Majeur au crépuscule · 1908", hour: 17.9, sky: { dusk: 1, night: 0.14, sun: [-1, 0.085, -0.42] }, spawn: [VENICE.x - 18, VENICE.z + 12], face: [VENICE.x - 112, VENICE.z - 8], show: ['venice'], spawnY: VENICE.y, pitch: -0.06, dist: 5.5,
     bound: rectBound(VENICE.x - 28, VENICE.x + 28, VENICE.z + 7, VENICE.z + 21),
     tour: [
       { p: [VENICE.x - 18, VENICE.z + 12], look: [VENICE.x - 112, VENICE.y + 14, VENICE.z - 8], wait: 10 },
@@ -218,7 +218,7 @@ const SCENES = [
     ],
   },
   {
-    name: '런던 국회의사당', sub: "Le Parlement de Londres · 1900~1904", hour: 17.9, spawn: [LONDON.x - 60, LONDON.z - 10], face: [LONDON.x - 165, LONDON.z - 20], show: ['london'], spawnY: LONDON.y, pitch: -0.18, dist: 5, fog: [20, 240],
+    name: '런던 국회의사당', sub: "Le Parlement de Londres · 1900~1904", hour: 17.9, sky: { dusk: 1, night: 0.2, sun: [-1, 0.24, -0.28] }, spawn: [LONDON.x - 60, LONDON.z - 10], face: [LONDON.x - 165, LONDON.z - 20], show: ['london'], spawnY: LONDON.y, pitch: -0.18, dist: 5, fog: [20, 240],
     bound: rectBound(LONDON.x - 64, LONDON.x - 56, LONDON.z - 27, LONDON.z - 1),
     tour: [
       { p: [LONDON.x - 60, LONDON.z - 10], look: [LONDON.x - 165, LONDON.y + 24, LONDON.z - 30], wait: 10 },
@@ -484,7 +484,7 @@ function fmtHour(h) {
 }
 const cA = new THREE.Color(), cB = new THREE.Color();
 function lerpHex(a, b, t) { return cA.set(a).lerp(cB.set(b), t).clone(); }
-let dayS = null, duskS = 0; // 장면 전환 시 빛이 부드럽게 바뀌도록
+let dayS = null, duskS = 0, skyK = 0, skyO = null; const _sv = new THREE.Vector3(); // 장면 전환 시 빛이 부드럽게 바뀌도록
 function updateTime(dt) {
   // 그림마다 정해진 시간대에 머문다 (T로 바꿀 수 있음)
   const h = state.hour;
@@ -500,8 +500,12 @@ function updateTime(dt) {
   const sunDir = new THREE.Vector3(Math.cos(az), Math.max(0.05, e) * 0.9 + 0.02, -0.35 - 0.1 * Math.sin(az)).normalize();
   if (e < 0) sunDir.y = e * 0.9;
   const moonDir = sky.mat.uniforms.uMoon.value;
+  // 석양 그림: 그 그림 속 하늘 그대로 (해의 자리, 노을의 짙기)를 쓴다
+  const sk = SCENES[state.si].sky; if (sk) skyO = sk;
+  skyK += ((sk ? 1 : 0) - skyK) * Math.min(1, dt * 1.6);
+  if (skyO && skyK > 0.001) { state.dusk += (skyO.dusk - state.dusk) * skyK; state.night += (skyO.night - state.night) * skyK; state.day = 1 - state.night; sunDir.lerp(_sv.set(...skyO.sun).normalize(), skyK).normalize(); }
   const n = state.night, d = state.dusk;
-  const horizon = lerpHex('#dfe6ee', '#f6cfae', d).lerp(new THREE.Color('#3a4674'), n);
+  const horizon = lerpHex('#dfe6ee', '#f6b888', d).lerp(new THREE.Color('#3a4674'), n);
   scene.fog.color.copy(horizon);
   sky.mat.uniforms.uNight.value = n; sky.mat.uniforms.uDusk.value = d; sky.mat.uniforms.uSun.value.copy(sunDir); sky.mat.uniforms.uHorizon.value.copy(horizon);
   const ldir = state.day > 0.25 ? sunDir : moonDir;

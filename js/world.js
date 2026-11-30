@@ -764,6 +764,20 @@ export function buildWorld(scene, opt = {}) {
     Bq.box(st, Tf, 15, 24, 0, 56, -9, 0.8); for (const [a, b] of [[15.6, 0], [23.4, 0], [15.6, -8.4], [23.4, -8.4]]) Bq.pyramid(st, Tf, a - 0.8, a + 0.8, b - 0.8, b + 0.8, 56, 64);
     Bq.box(st, Tf, 16.5, 22.5, 56, 62, -7.5, -0.7);
     for (const tx of [-19.5, 19.5]) for (const yy of [16, 28, 40]) Bq.box(portal, Tf, tx - 1.6, tx + 1.6, yy, yy + 7, 0.8, 1.0);
+    // -- 고딕 세부: 문 옆 작은 첨탑, 중앙 박공, 난간 첨탑 줄, 버팀벽, 창의 뾰족 아치 --
+    for (const px of [-13.2, -7.4, -4.0, 4.0, 7.4, 13.2]) { Bq.box(st, Tf, px - 0.45, px + 0.45, 0, 15.5, 0.5, 1.6); Bq.pyramid(st, Tf, px - 0.6, px + 0.6, 0.4, 1.7, 15.5, 20.5); }
+    for (let x = -12.6; x <= 12.7; x += 1.2) if (Math.abs(Math.abs(x) - 10.2) > 2.6 && Math.abs(x) > 3.6) Bq.box(portal, Tf, x - 0.28, x + 0.28, 3.2, 9.6, 0.02, 0.2);      // 문 사이 벽감
+    Bq.tri(st, Tf(-7, 27, 0.9), Tf(7, 27, 0.9), Tf(0, 38.5, 0.9), Tf(0, 27, -6)); Bq.tri(portal, Tf(-3.6, 28.2, 1.0), Tf(3.6, 28.2, 1.0), Tf(0, 34.2, 1.0), Tf(0, 27, -6));
+    Bq.pyramid(st, Tf, -0.6, 0.6, 0.3, 1.5, 38.5, 43.5);
+    for (let x = -13.6; x <= 13.7; x += 1.7) Bq.pyramid(st, Tf, x - 0.32, x + 0.32, 0.2, 0.85, 27.1, 29.4 + (Math.abs(x) < 7.5 ? 0 : 1.3));
+    for (let x = -12.75; x <= 12.8; x += 1.5) Bq.tri(portal, Tf(x - 0.5, 17.0, 0.25), Tf(x + 0.5, 17.0, 0.25), Tf(x, 18.3, 0.25), Tf(x, 17, -5));
+    for (const [t0, t1, top] of [[-24, -15, 50], [15, 24, 56]]) {
+      for (const bx of [t0, (t0 + t1) / 2 - 2.6, (t0 + t1) / 2 + 2.6, t1]) { Bq.box(st, Tf, bx - 0.5, bx + 0.5, 0, top - 4, 0.8, 1.7); Bq.pyramid(st, Tf, bx - 0.6, bx + 0.6, 0.7, 1.8, top - 4, top + 1.5); }
+      for (const yy of [14, 26, 38, top - 1]) Bq.box(st, Tf, t0 - 0.3, t1 + 0.3, yy, yy + 0.6, -9, 1.3);
+      for (const yy of [16, 28, 40]) Bq.tri(portal, Tf((t0 + t1) / 2 - 1.6, yy + 7, 1.0), Tf((t0 + t1) / 2 + 1.6, yy + 7, 1.0), Tf((t0 + t1) / 2, yy + 9.6, 1.0), Tf((t0 + t1) / 2, yy, -5));
+    }
+    for (const [a2, b2] of [[17.1, -1.3], [21.9, -1.3], [17.1, -6.9], [21.9, -6.9], [19.5, -1.0], [19.5, -7.2]]) Bq.pyramid(st, Tf, a2 - 0.5, a2 + 0.5, b2 - 0.5, b2 + 0.5, 62, 67);
+    Bq.pyramid(st, Tf, 17.6, 21.4, -6, -2.2, 62, 70);
     Bq.pyramid(M.ironDark, Tf, -2, 2, -32, -28, 27, 86);    // 뒤쪽의 뾰족한 중앙 첨탑
     addCol({ type: 'box', x: C.x + 7, z: C.z, hw: 8, hd: 24.5, top: y + 60 });
     // 광장의 사람들
@@ -880,9 +894,17 @@ export function buildWorld(scene, opt = {}) {
     const sal = tx_('salute', ['#d8c8d0', '#c8b8d0', '#e8d8c8', '#b8b8d8', '#e0c8b8', '#c8d0d8']), sx = V.x + 34, sz = V.z - 64;
     Bq.box(sal, ID, sx - 13, sx + 13, wy, y + 21, sz - 13, sz + 13); Bq.box(sal, ID, sx - 15, sx + 15, wy, y + 1.5, sz + 13, sz + 17);
     Bq.box(sal, ID, sx - 6, sx + 6, y + 1.5, y + 17, sz + 13, sz + 14.4); Bq.tri(sal, [sx - 6.6, y + 17, sz + 14.4], [sx + 6.6, y + 17, sz + 14.4], [sx, y + 21.5, sz + 14.4], [sx, y + 17, sz]);
-    const dome = add(g, new THREE.SphereGeometry(11, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx, y + 21, sz); strokeMesh(dome, 2200, 0.7, 'v', L);
-    add(g, new THREE.CylinderGeometry(1.6, 1.8, 4.5, 10), sal, sx, y + 33.5, sz); add(g, new THREE.SphereGeometry(1.9, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx, y + 35.7, sz);
-    const d2 = add(g, new THREE.SphereGeometry(6, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx + 15, y + 19, sz - 6); strokeMesh(d2, 700, 0.6, 'v', L); Bq.box(sal, ID, sx + 9, sx + 21, wy, y + 19, sz - 12, sz);
+    const drum = add(g, new THREE.CylinderGeometry(11, 11.6, 6, 16), sal, sx, y + 24, sz); strokeMesh(drum, 900, 0.6, 'v', L);
+    const dome = add(g, new THREE.SphereGeometry(11, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx, y + 27, sz); strokeMesh(dome, 2200, 0.7, 'v', L);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + 0.39, vx = sx + Math.cos(a) * 12.4, vz = sz + Math.sin(a) * 12.4; add(g, new THREE.CylinderGeometry(1.7, 2.3, 5.5, 8), sal, vx, y + 23.7, vz); add(g, new THREE.SphereGeometry(1.5, 8, 6), sal, vx, y + 27, vz); Bq.box(dark, ID, sx + Math.cos(a + 0.39) * 11.3 - 0.7, sx + Math.cos(a + 0.39) * 11.3 + 0.7, y + 22.4, y + 25.6, sz + Math.sin(a + 0.39) * 11.3 - 0.7, sz + Math.sin(a + 0.39) * 11.3 + 0.7); }
+    for (let k = 0; k < 3; k++) Bq.box(sal, ID, sx - 16 - k, sx + 16 + k, wy, y + 1.5 - k * 0.5, sz + 17 + k, sz + 18.2 + k);                 // 물가로 내려가는 계단
+    for (const cx of [-5, -1.8, 1.8, 5]) Bq.box(sal, ID, sx + cx - 0.55, sx + cx + 0.55, y + 1.5, y + 17, sz + 14.4, sz + 15.5);        // 정면 기둥
+    Bq.box(dark, ID, sx - 1.5, sx + 1.5, y + 1.5, y + 9, sz + 14.4, sz + 14.6);
+    for (const cx of [-6.6, 0, 6.6]) Bq.pyramid(sal, ID, sx + cx - 0.5, sx + cx + 0.5, sz + 13.9, sz + 14.9, y + (cx ? 17 : 21.5), y + (cx ? 20 : 24.5));
+    for (const cx of [-13, 13]) { Bq.box(sal, ID, sx + cx - 3.2, sx + cx + 3.2, wy, y + 13, sz + 4, sz + 15); Bq.pyramid(sal, ID, sx + cx - 3.4, sx + cx + 3.4, sz + 3.8, sz + 15.2, y + 13, y + 16.5); }
+    add(g, new THREE.CylinderGeometry(1.6, 1.8, 4.5, 10), sal, sx, y + 39.5, sz); add(g, new THREE.SphereGeometry(1.9, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx, y + 41.7, sz); add(g, new THREE.CylinderGeometry(0.12, 0.12, 3, 5), sal, sx, y + 44.8, sz);
+    add(g, new THREE.CylinderGeometry(6, 6.3, 3, 12), sal, sx + 15, y + 20.5, sz - 6); add(g, new THREE.CylinderGeometry(0.9, 1, 2.6, 8), sal, sx + 15, y + 28.8, sz - 6);
+    const d2 = add(g, new THREE.SphereGeometry(6, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), sal, sx + 15, y + 22, sz - 6); strokeMesh(d2, 700, 0.6, 'v', L); Bq.box(sal, ID, sx + 9, sx + 21, wy, y + 19, sz - 12, sz);
     for (const dx of [9, 21]) { Bq.box(sal, ID, sx + dx - 1.4, sx + dx + 1.4, wy, y + 30, sz - 14.5, sz - 11.7); Bq.pyramid(sal, ID, sx + dx - 1.6, sx + dx + 1.6, sz - 14.7, sz - 11.5, y + 30, y + 35); }
     // 운하 건너편의 저택들
     const cols = [['#e0b8a8', '#ecc8b8', '#d0a898'], ['#d8c8a8', '#e4d4b8', '#c8b898'], ['#c8b0c8', '#d4c0d4', '#b8a0b8'], ['#e8d0b8', '#f0dcc8', '#d8c0a8'], ['#b8c0d0', '#c8d0dc', '#a8b0c4']];
@@ -891,8 +913,20 @@ export function buildWorld(scene, opt = {}) {
     const sg = tx_('sgm', ['#6a6a9a', '#7a78a8', '#5a5c90', '#8a80a8', '#786890']), gx = V.x - 112, gz = V.z - 8;
     Bq.box(sg, ID, gx - 12, gx + 8, wy, wy + 1.2, gz - 46, gz + 40);
     Bq.box(sg, ID, gx - 9, gx + 5, wy + 1, y + 17, gz - 10, gz + 22); Bq.tri(sg, [gx + 5.1, y + 17, gz - 10], [gx + 5.1, y + 17, gz + 22], [gx + 5.1, y + 23, gz + 6], [gx - 5, y + 17, gz + 6]);
-    add(g, new THREE.SphereGeometry(6.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), sg, gx - 3, y + 19, gz + 6); Bq.box(sg, ID, gx - 8, gx + 2, y + 17, y + 19.4, gz + 1, gz + 11);
-    Bq.box(sg, ID, gx - 8, gx - 3, wy + 1, y + 40, gz - 20, gz - 15); Bq.pyramid(sg, ID, gx - 8.4, gx - 2.6, gz - 20.4, gz - 14.6, y + 40, y + 53);
+    Bq.box(sg, ID, gx - 8, gx + 2, y + 17, y + 19.4, gz + 1, gz + 11);
+    add(g, new THREE.CylinderGeometry(6.2, 6.5, 4, 14), sg, gx - 3, y + 21.4, gz + 6); add(g, new THREE.SphereGeometry(6.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), sg, gx - 3, y + 23.4, gz + 6);
+    add(g, new THREE.CylinderGeometry(0.9, 1.0, 3, 8), sg, gx - 3, y + 30.6, gz + 6); add(g, new THREE.SphereGeometry(1.05, 8, 6), sg, gx - 3, y + 32.4, gz + 6); add(g, new THREE.CylinderGeometry(0.1, 0.1, 2.4, 4), sg, gx - 3, y + 34.2, gz + 6);
+    for (const cz of [-1.5, 3.5, 8.5, 13.5]) Bq.box(sg, ID, gx + 5, gx + 6.1, wy + 1, y + 16, gz + cz - 0.7, gz + cz + 0.7);                  // 신전 같은 정면의 큰 기둥
+    Bq.box(sg, ID, gx + 5, gx + 6.4, y + 16, y + 17.4, gz - 2.6, gz + 14.6); Bq.tri(sg, [gx + 6.4, y + 17.4, gz - 3], [gx + 6.4, y + 17.4, gz + 15], [gx + 6.4, y + 22.4, gz + 6], [gx - 5, y + 17, gz + 6]);
+    for (const cz of [-3, 6, 15]) Bq.pyramid(sg, ID, gx + 5.4, gx + 6.4, gz + cz - 0.5, gz + cz + 0.5, y + (cz === 6 ? 22.4 : 17.4), y + (cz === 6 ? 25.4 : 20));
+    for (const [z0, z1, zp] of [[-10, -2.6, -2.6], [14.6, 22, 14.6]]) Bq.tri(sg, [gx + 5.15, y + 11, gz + z0], [gx + 5.15, y + 11, gz + z1], [gx + 5.15, y + 16.5, gz + zp], [gx - 5, y + 11, gz + 6]);
+    Bq.box(sg, ID, gx - 8.6, gx - 2.4, y + 40, y + 41, gz - 20.6, gz - 14.4); Bq.box(sg, ID, gx - 8, gx - 3, y + 41, y + 46, gz - 20, gz - 15);    // 종탑의 종루
+    for (const [bx0, bx1, bz0, bz1] of [[-2.95, -2.8, -18.6, -16.4], [-6.6, -4.4, -15.05, -14.9]]) Bq.box(dark, ID, gx + bx0, gx + bx1, y + 41.6, y + 45, gz + bz0, gz + bz1);
+    add(g, new THREE.ConeGeometry(3.4, 13, 8), sg, gx - 5.5, y + 52.5, gz - 17.5); add(g, new THREE.SphereGeometry(0.6, 6, 5), sg, gx - 5.5, y + 59.4, gz - 17.5);
+    for (const [a, b, hh] of [[-40, -24, 9], [24, 38, 8]]) { Bq.tri(sg, [gx + 3.05, y + hh, gz + a], [gx + 3.05, y + hh, gz + b], [gx + 3.05, y + hh + 3.4, gz + (a + b) / 2], [gx - 5, y + hh, gz + (a + b) / 2]); Bq.pyramid(sg, ID, gx - 9.3, gx + 3.3, gz + a - 0.3, gz + b + 0.3, y + hh, y + hh + 3.4); }
+    for (const lz of [-45, 39]) { Bq.box(sg, ID, gx + 5.4, gx + 7, wy, y + 7, gz + lz - 0.8, gz + lz + 0.8); Bq.pyramid(sg, ID, gx + 5.2, gx + 7.2, gz + lz - 1, gz + lz + 1, y + 7, y + 10); }   // 부두 양 끝의 작은 등대
+    boat(Bq, gx + 22, wy - 0.3, gz - 14, 0.2, dark, dark, 5, false); boat(Bq, gx + 30, wy - 0.3, gz + 20, -0.3, dark, dark, 4.4, false);
+    Bq.box(sg, ID, gx - 8, gx - 3, wy + 1, y + 40, gz - 20, gz - 15);
     for (const [a, b, hh] of [[-40, -24, 9], [24, 38, 8], [-24, -20, 12]]) Bq.box(sg, ID, gx - 9, gx + 3, wy + 1, y + hh, gz + a, gz + b);
   });
 
@@ -919,6 +953,21 @@ export function buildWorld(scene, opt = {}) {
     Bq.box(pm, ID, px - 7, px + 7, wy, y + 62, D.z - 68, D.z - 54); for (const [a, b] of [[-6.2, -67.2], [6.2, -67.2], [-6.2, -54.8], [6.2, -54.8]]) Bq.pyramid(pm, ID, px + a - 1.2, px + a + 1.2, D.z + b - 1.2, D.z + b + 1.2, y + 62, y + 74);
     Bq.pyramid(pm, ID, px - 2.5, px + 2.5, D.z - 24.5, D.z - 19.5, y + 19, y + 58);
     Bq.box(pm, ID, px - 4, px + 4, wy, y + 56, D.z + 32, D.z + 40); Bq.box(pm, ID, px - 4.6, px + 4.6, y + 56, y + 62, D.z + 31.4, D.z + 40.6); Bq.pyramid(pm, ID, px - 4.2, px + 4.2, D.z + 31.8, D.z + 40.2, y + 62, y + 78);
+    // -- 세부: 강가 테라스, 버팀기둥과 창, 지붕과 굴뚝 첨탑, 빅토리아 타워의 모서리 탑, 시계탑의 시계와 2단 지붕 --
+    Bq.box(pm, ID, px + 8, px + 13, wy, y + 2.6, D.z - 74, D.z + 42);
+    for (let z = D.z - 72.2; z <= D.z + 30; z += 2.25) { const big = Math.round((z - D.z + 72.2) / 2.25) % 2 === 0; Bq.box(pm, ID, px + 8, px + (big ? 8.9 : 8.5), wy, y + 19, z - 0.3, z + 0.3); if (!big) Bq.pyramid(pm, ID, px + 7.9, px + 8.7, z - 0.4, z + 0.4, y + 19, y + 21.6); }
+    for (const yy of [6.2, 12.4]) Bq.box(pm, ID, px + 8, px + 8.7, y + yy, y + yy + 0.5, D.z - 72, D.z + 30);
+    Bq.box(pm, ID, px - 6, px + 5, y + 19, y + 23.5, D.z - 54, D.z + 30);
+    for (const [zz, hh, w] of [[-46, 34, 1.6], [-36, 30, 1.2], [-8, 31, 1.3], [2, 35, 1.7], [14, 30, 1.2], [24, 33, 1.5]]) { Bq.box(pm, ID, px - w, px + w, y + 19, y + hh, D.z + zz - w, D.z + zz + w); Bq.pyramid(pm, ID, px - w - 0.2, px + w + 0.2, D.z + zz - w - 0.2, D.z + zz + w + 0.2, y + hh, y + hh + 9); }
+    Bq.box(pm, ID, px - 3.4, px + 3.4, y + 19, y + 31, D.z - 25.4, D.z - 18.6); for (const [a, b] of [[-3.2, -25.2], [3.2, -25.2], [-3.2, -18.8], [3.2, -18.8]]) Bq.pyramid(pm, ID, px + a - 0.6, px + a + 0.6, D.z + b - 0.6, D.z + b + 0.6, y + 31, y + 37);
+    for (const [a, b] of [[-7, -68], [7, -68], [-7, -54], [7, -54]]) Bq.box(pm, ID, px + a - 1.5, px + a + 1.5, wy, y + 64, D.z + b - 1.5, D.z + b + 1.5);
+    for (const yy of [20, 34, 48, 60]) Bq.box(pm, ID, px - 7.4, px + 7.4, y + yy, y + yy + 0.8, D.z - 68.4, D.z - 53.6);
+    for (let z = D.z - 65.5; z <= D.z - 56; z += 3.1) for (const yy of [24, 38, 51]) Bq.box(dark, ID, px + 7, px + 7.2, y + yy, y + yy + 7, z - 0.7, z + 0.7);
+    Bq.box(pm, ID, px - 0.2, px + 0.2, y + 62, y + 80, D.z - 61.2, D.z - 60.8);
+    for (const [a, b] of [[-4.4, 31.6], [4.4, 31.6], [-4.4, 40.4], [4.4, 40.4]]) Bq.pyramid(pm, ID, px + a - 0.6, px + a + 0.6, D.z + b - 0.6, D.z + b + 0.6, y + 62, y + 67);
+    Bq.box(pm, ID, px - 2.2, px + 2.2, y + 70, y + 73, D.z + 33.8, D.z + 38.2);
+    for (const yy of [14, 28, 42]) Bq.box(pm, ID, px - 4.3, px + 4.3, y + yy, y + yy + 0.6, D.z + 31.7, D.z + 40.3);
+    const face = add(g, new THREE.CircleGeometry(2.3, 20), flatM(0xf4e8c0), px + 4.7, y + 59, D.z + 36); face.rotation.y = Math.PI / 2; face.castShadow = false;
     boat(Bq, D.x - 22, wy - 0.3, D.z + 12, 0.3, dark, dark, 4, false); boat(Bq, D.x - 36, wy - 0.3, D.z - 26, 2.4, dark, dark, 4.4, false);
   });
 

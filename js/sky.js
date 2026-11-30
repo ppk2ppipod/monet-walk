@@ -14,18 +14,23 @@ const SKY_GLSL = `
   // disc: 해·달의 둥근 원반까지 그릴지 (색점은 원반을 그리지 않고 비켜 준다)
   vec3 skyCol(vec3 d, float n, float disc){
     float el=max(d.y,0.0), t=pow(1.0-el,2.4);
-    vec3 z=mix(mix(vec3(0.48,0.67,0.90),vec3(0.62,0.52,0.72),uDusk),vec3(0.07,0.10,0.28),uNight);
-    vec3 h=mix(mix(vec3(0.90,0.92,0.92),vec3(0.99,0.78,0.62),uDusk),vec3(0.26,0.30,0.50),uNight);
+    vec3 z=mix(mix(vec3(0.48,0.67,0.90),vec3(0.50,0.50,0.76),uDusk),vec3(0.07,0.10,0.28),uNight);
+    vec3 h=mix(mix(vec3(0.90,0.92,0.92),vec3(1.0,0.72,0.44),uDusk),vec3(0.26,0.30,0.50),uNight);
     vec3 col=mix(z,h,t);
-    vec3 lit=mix(mix(vec3(1.0,0.98,0.94),vec3(1.0,0.78,0.60),uDusk),vec3(0.36,0.40,0.60),uNight);
-    vec3 shd=mix(mix(vec3(0.76,0.78,0.91),vec3(0.66,0.57,0.78),uDusk),vec3(0.15,0.17,0.36),uNight);
+    // 석양: 해 쪽 하늘이 주황·노랑으로 타오르고, 위로 갈수록 분홍을 거쳐 보랏빛 푸름으로 식는다
+    float side=0.5+0.5*dot(normalize(d.xz+vec2(1e-4)), normalize(uSun.xz+vec2(1e-4)));
+    float low=exp(-el*el/0.07), mid=exp(-pow(el-0.30,2.0)/0.03);
+    col=mix(col, vec3(1.0,0.58,0.26), uDusk*low*(0.25+0.6*side*side)*(1.0-uNight*0.5));
+    col=mix(col, vec3(0.96,0.56,0.58), uDusk*mid*0.30*(0.4+0.6*side));
+    vec3 lit=mix(mix(vec3(1.0,0.98,0.94),vec3(1.0,0.70,0.46),uDusk),vec3(0.36,0.40,0.60),uNight);
+    vec3 shd=mix(mix(vec3(0.76,0.78,0.91),vec3(0.64,0.46,0.66),uDusk),vec3(0.15,0.17,0.36),uNight);
     float c=smoothstep(0.40,0.70,n)*(0.35+0.65*smoothstep(0.0,0.25,el));
     col=mix(col, mix(shd,lit,smoothstep(0.50,0.80,n)), c*0.78);
     float sv=1.0-uNight, sa=acos(clamp(dot(d,uSun),-1.0,1.0));
     vec3 sc=mix(vec3(1.0,0.95,0.80),vec3(1.0,0.56,0.30),uDusk);
-    col+=sc*exp(-sa*sa/0.11)*0.20*sv;
+    col+=sc*exp(-sa*sa/0.11)*0.20*sv; col=mix(col, vec3(1.0,0.80,0.38), uDusk*exp(-sa*sa/0.30)*0.50*sv);
     col=mix(col, sc, exp(-sa*sa/0.014)*0.55*sv);
-    col=mix(col, mix(vec3(1.0,0.97,0.88),vec3(1.0,0.44,0.20),uDusk), smoothstep(0.052,0.040,sa)*sv*disc);
+    col=mix(col, mix(vec3(1.0,0.97,0.88),vec3(1.0,0.40,0.16),clamp(uDusk*2.4,0.0,1.0)), smoothstep(0.052,0.040,sa)*sv*disc);
     float ma=acos(clamp(dot(d,uMoon),-1.0,1.0));
     col+=vec3(0.85,0.85,0.70)*exp(-ma*ma/0.03)*0.22*uNight;
     col=mix(col, vec3(1.0,0.96,0.80), smoothstep(0.050,0.040,ma)*uNight*disc);
