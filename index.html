@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>모네의 정원</title>
+<meta name="apple-mobile-web-app-title" content="모네의 정원">
+<meta name="author" content="yeena">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --ink:#3a4270; --paper:#f4f0e6; --gold:#9cc4a8; --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px); --sl:env(safe-area-inset-left, 0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#c8d4e0; font-family:'Gowun Batang',serif; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:none; overscroll-behavior:none; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .panel { background:rgba(246,242,234,.93); border:2px solid #2a3a7a; box-shadow:0 0 0 4px rgba(156,196,168,.6), 0 10px 30px rgba(10,15,40,.45); border-radius:6px 14px 8px 12px; }
+  kbd { display:inline-block; min-width:22px; padding:1px 7px; margin:0 1px; border:1.5px solid #2a3a7a; border-bottom-width:3px; border-radius:5px; background:#fff8e2; font-family:inherit; font-size:13px; text-align:center; color:#3a4270; }
+  @keyframes pulse { 50% { opacity:.45; } }
+
+  /* 시작 화면 */
+  #start { position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(ellipse at center, rgba(16,26,70,.25), rgba(8,12,34,.8)); z-index:20; transition:opacity 1.2s; cursor:pointer; }
+  #start.gone { opacity:0; pointer-events:none; }
+  #start .card { width:min(560px,88%); padding:30px 30px 26px; text-align:center; }
+  #start h1 { margin:0; font-size:clamp(28px,7vmin,44px); letter-spacing:2px; color:#3a4270; }
+  #start h1 em { font-style:normal; color:#c0708a; }
+  #start .sub { font-family:'Nanum Pen Script',cursive; font-size:clamp(20px,4.6vmin,28px); color:#5a4a2a; margin:6px 0 0; }
+  #startMsg { margin-top:20px; font-size:clamp(16px,3.6vmin,20px); color:#7a5a8a; animation:pulse 1.6s infinite; }
+  #start:not(.ready) #startMsg { animation:none; color:#555; }
+  /* 손으로 쓴 서명: 왼쪽에서 오른쪽으로 써 내려가듯 나타난다 */
+  #madeby { display:inline-block; margin-top:16px; font-family:'Caveat','Nanum Pen Script',cursive; font-size:clamp(26px,6vmin,38px); font-weight:600; color:#3a4270; transform:rotate(-4deg); white-space:nowrap; clip-path:inset(-20% 100% -20% 0); position:relative; }
+  #start.ready #madeby { animation:write 2.2s .4s cubic-bezier(.45,.05,.55,.95) forwards; }
+  #madeby::after { content:''; position:absolute; left:2%; right:0; bottom:2px; height:2px; background:#c0708a; border-radius:2px; transform:rotate(-1deg); }
+  @keyframes write { to { clip-path:inset(-20% -4% -20% 0); } }
+  #start small { display:block; margin-top:12px; font-size:13px; color:#6a6a8a; line-height:1.7; }
+
+  /* 그림 제목: 왼쪽 아래, 미술관 캡션처럼 */
+  #place { position:fixed; left:calc(22px + var(--sl)); bottom:calc(18px + var(--sb)); max-width:70%; text-align:left; pointer-events:none; opacity:0; transition:opacity 1.4s; z-index:5; }
+  #place.on { opacity:.92; }
+  #placeName { font-size:clamp(17px,3.4vmin,25px); font-weight:700; color:#fff6d6; text-shadow:0 1px 0 #1d2a5c, 0 0 12px rgba(16,24,70,.95), 0 0 3px rgba(16,24,70,.9); letter-spacing:1.5px; }
+  #placeSub { font-family:'Nanum Pen Script',cursive; font-size:clamp(15px,2.8vmin,20px); color:#fff1c0; text-shadow:0 0 8px rgba(16,24,70,.95), 0 0 2px rgba(16,24,70,.9); margin-top:1px; }
+  @media (max-width:700px) { body.peek #place { bottom:calc(74px + var(--sb)); } }
+
+  /* 평소엔 숨겨져 있다가 화면을 누르면 몇 초 나타나는 조작부 */
+  .chrome { opacity:0; pointer-events:none; transition:opacity .5s; }
+  body.playing.peek .chrome { opacity:1; pointer-events:auto; }
+  .sw { position:fixed; left:calc(14px + var(--sl)); padding:7px 14px 7px 10px; font-family:inherit; font-size:15px; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:9px; z-index:9; }
+  #asmrSwitch { top:calc(14px + var(--st)); }
+  #fsSwitch { top:calc(58px + var(--st)); }
+  .sw i { width:38px; height:20px; border-radius:12px; background:#b9b3a0; border:1.5px solid #2a3a7a; position:relative; transition:.3s; flex:none; }
+  .sw i::after { content:''; position:absolute; top:1px; left:1px; width:15px; height:15px; border-radius:50%; background:#fff8e2; border:1.5px solid #2a3a7a; transition:.3s; }
+  .sw.on i { background:var(--gold); }
+  .sw.on i::after { left:19px; }
+  #sceneBar { position:fixed; left:50%; bottom:calc(16px + var(--sb)); transform:translateX(-50%); display:flex; align-items:stretch; max-width:92%; z-index:9; overflow:hidden; }
+  #sceneBar button { font-family:inherit; font-size:16px; color:var(--ink); background:transparent; border:0; padding:10px 16px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sceneBar button:active { background:rgba(232,184,58,.4); }
+  #sbPrev, #sbNext { font-size:18px; flex:none; }
+  #sbName { border-left:1.5px solid rgba(42,58,122,.35) !important; border-right:1.5px solid rgba(42,58,122,.35) !important; min-width:0; }
+  /* 그림 목록 (이름을 누르면 펼쳐짐) */
+  #scenes { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px,90%); max-height:76%; overflow-y:auto; padding:10px; display:none; grid-template-columns:1fr 1fr; gap:2px 8px; z-index:14; touch-action:pan-y; }
+  body.listopen #scenes { display:grid; }
+  #scenes button { font-family:inherit; font-size:14px; text-align:left; padding:8px 8px; border:0; border-radius:6px; background:transparent; color:var(--ink); cursor:pointer; }
+  #scenes button:hover { background:rgba(232,184,58,.35); }
+  #scenes button.cur { background:#2a3a7a; color:#ffe9a8; }
+
+  /* 직접 걸을 때만 쓰는 것들 */
+  #bag { position:fixed; top:calc(14px + var(--st)); right:16px; padding:6px 12px; font-size:16px; z-index:5; display:none; }
+  #bag.on { display:block; }
+  #prompt { position:fixed; bottom:22%; left:50%; transform:translateX(-50%); padding:8px 16px; font-size:17px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:6; white-space:nowrap; }
+  #prompt.on { opacity:1; }
+  #dialog { position:fixed; left:50%; bottom:calc(26px + var(--sb)); transform:translateX(-50%) translateY(20px); width:min(760px,92%); min-height:110px; padding:18px 26px 22px; opacity:0; transition:.3s; pointer-events:none; z-index:10; }
+  #dialog.on { opacity:1; transform:translateX(-50%); }
+  #dName { display:inline-block; margin:-34px 0 6px -6px; padding:3px 14px; background:#2a3a7a; color:#ffe9a8; border-radius:4px 10px 4px 10px; font-size:16px; }
+  #dText { font-size:20px; line-height:1.6; }
+  #dialog::after { content:'Enter ▸'; position:absolute; right:16px; bottom:8px; font-size:13px; color:#7a5a8a; opacity:0; }
+  #dialog.done::after { opacity:1; animation:pulse 1.2s infinite; }
+  #toast { position:fixed; top:24%; left:50%; transform:translateX(-50%); max-width:90%; padding:6px 16px; font-size:16px; opacity:0; transition:opacity .3s; z-index:11; pointer-events:none; text-align:center; }
+  #toast.on { opacity:1; }
+  body.asmr #bag, body.asmr #prompt, body.asmr #dialog { opacity:0 !important; }
+  body.asmr:not(.peek) #c { cursor:none; }
+  /* V: 그림만 보기 */
+  body.clean .panel:not(#toast), body.clean #place { opacity:0 !important; pointer-events:none !important; }
+
+  /* 도움말 (H) */
+  #help { position:fixed; inset:0; display:none; place-items:center; background:rgba(8,12,34,.55); z-index:15; }
+  #help.on { display:grid; }
+  #help .card { width:min(680px,92%); max-height:90%; overflow:auto; padding:22px 28px; font-size:15px; line-height:2; }
+  #help h2 { margin:0 0 6px; }
+  /* 그림으로 남기기 */
+  #painting { position:fixed; inset:0; display:none; place-items:center; background:rgba(8,12,34,.75); z-index:18; }
+  #painting.on { display:grid; }
+  #painting .frame { padding:22px; background:linear-gradient(135deg,#c99a3a,#8a5a1a 40%,#e8c060 60%,#7a4a14); border-radius:4px; box-shadow:0 20px 60px rgba(0,0,0,.6), inset 0 0 0 3px #5a3a10; }
+  #painting img { display:block; max-width:76vw; max-height:68vh; border:4px solid #3a2a10; }
+  #painting .cap { margin-top:14px; text-align:center; color:#fff3cf; }
+  #paintTitle { font-size:22px; }
+  #painting .sig { font-family:'Nanum Pen Script',cursive; font-size:30px; color:#ffd860; }
+  #painting button { font-family:inherit; font-size:15px; margin:10px 6px 0; padding:6px 16px; border-radius:6px; border:2px solid #2a3a7a; background:var(--paper); color:var(--ink); cursor:pointer; }
+
+  /* 가로 고정이 안 되는 기기(아이폰 등): 화면 전체를 90도 돌려 가로로 그린다 */
+  body.rot { position:fixed; top:0; left:0; transform-origin:top left; transform:rotate(90deg) translateY(-100%); }
+  @media (max-width:520px) { .sw { font-size:14px; } #sceneBar button { font-size:15px; padding:10px 12px; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<button id="asmrSwitch" class="panel sw chrome"><i></i>자동 감상</button>
+<button id="fsSwitch" class="panel sw chrome"><i></i>전체화면 · 가로</button>
+<div id="sceneBar" class="panel chrome"><button id="sbPrev" aria-label="이전 그림">◀</button><button id="sbName"></button><button id="sbNext" aria-label="다음 그림">▶</button></div>
+<div id="scenes" class="panel"></div>
+<div id="place"><div id="placeName"></div><div id="placeSub"></div></div>
+<div id="bag" class="panel"></div>
+<div id="prompt" class="panel"></div>
+<div id="toast" class="panel"></div>
+<div id="dialog" class="panel"><div id="dName"></div><div id="dText"></div></div>
+
+<div id="help"><div class="card panel">
+  <h2>조작법</h2>
+  가만히 두면 그림 속을 알아서 거닙니다. 아래 키를 누르면 직접 걸을 수 있고, 한동안 가만히 있으면 다시 자동 감상으로 돌아갑니다.<br>
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 &nbsp; <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 시점 (마우스 드래그와 같음, 휠로 거리)<br>
+  <kbd>Shift</kbd> 달리기 &nbsp; <kbd>Space</kbd> 점프 &nbsp; <kbd>Enter</kbd> 말 걸기 · 앉기 · 살펴보기<br>
+  <kbd>,</kbd> <kbd>.</kbd> 이전 · 다음 그림 &nbsp; <kbd>1</kbd>~<kbd>0</kbd> 바로 가기 &nbsp; <kbd>R</kbd> 자동 감상 켜기/끄기<br>
+  <kbd>T</kbd> 시간 바꾸기 &nbsp; <kbd>P</kbd> 그림으로 남기기 &nbsp; <kbd>C</kbd> 카메라 거리 &nbsp; <kbd>F</kbd> 전체화면<br>
+  <kbd>B</kbd> 캔버스 · 그런지 강도 &nbsp; <kbd>N</kbd> 스캔라인 &nbsp; <kbd>M</kbd> 소리 &nbsp; <kbd>G</kbd> 그래픽 품질 &nbsp; <kbd>V</kbd> 모든 표시 숨기기<br>
+  화면을 누르면 스위치와 그림 넘기기 버튼이 잠깐 나타납니다.<br>
+  <span style="font-size:13px;color:#6a6a8a">H 또는 Esc로 닫기</span>
+</div></div>
+<div id="painting"><div>
+  <div class="frame"><img id="paintImg" alt="그림"></div>
+  <div class="cap"><div id="paintTitle"></div><div class="sig">— Vincent</div>
+    <button id="paintSave">저장하기 (S)</button><button id="paintClose">닫기 (Enter)</button></div>
+</div></div>
+
+<div id="start"><div class="card panel">
+  <h1>빛이 머무는 <em>정원</em></h1>
+  <div class="sub">— 클로드 모네의 그림 스무 점 속을 걷다 —</div>
+  <div><span id="madeby">design by yeena</span></div>
+  <div id="startMsg">물감을 섞는 중…</div>
+</div></div>
+
+<script>
+/* 새 버전 자동 반영: 앱을 열 때와 다시 돌아올 때 GitHub의 파일이 바뀌었는지 보고, 바뀌었으면 새로 받아 다시 연다 */
+(function () {
+  var SIG = 'walk-sig', LIST = 'walk-files', PAGE = location.pathname, lastCheck = 0, busy = false;
+  function files() {
+    var l = []; try { l = JSON.parse(localStorage.getItem(LIST) || '[]'); } catch (e) { }
+    if (l.indexOf('js/main.js') < 0) l.push('js/main.js');
+    return [PAGE].concat(l);
+  }
+  function tag(u) { return fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; }); }
+  function sig(fs) { return Promise.race([Promise.all(fs.map(tag)), new Promise(function (_, no) { setTimeout(no, 6000); })]).then(function (t) { if (t.indexOf('') >= 0) throw 0; return t.join('|'); }); }
+  function check() {
+    if (busy) return; busy = true; lastCheck = Date.now();
+    var fs = files(), key = fs.join(',');
+    sig(fs).then(function (v) {
+      var old = localStorage.getItem(SIG), now = key + '#' + v;
+      if (!old || old.split('#')[0] !== key) { localStorage.setItem(SIG, now); return; }   // 처음이거나 파일 목록이 달라졌으면 기준만 새로 잡는다
+      if (old === now) return;
+      localStorage.setItem(SIG, now);
+      return Promise.all(fs.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () { }); })).then(function () { location.reload(); });
+    }).catch(function () { }).then(function () { busy = false; });
+  }
+  check();
+  // 이 페이지가 실제로 쓰는 스크립트 목록을 기억해 둔다 (파일이 늘어나도 따로 손댈 필요 없게)
+  addEventListener('load', function () { setTimeout(function () {
+    var base = location.href.replace(/[^/]*$/, ''), l = performance.getEntriesByType('resource').map(function (e) { return e.name.split('?')[0]; })
+      .filter(function (n) { return n.indexOf(base) === 0 && /\.js$/.test(n); }).map(function (n) { return n.slice(base.length); }).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort();
+    if (l.length) localStorage.setItem(LIST, JSON.stringify(l));
+  }, 5000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastCheck > 60000) check(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
