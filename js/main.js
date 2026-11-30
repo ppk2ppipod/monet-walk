@@ -218,7 +218,7 @@ const SCENES = [
     ],
   },
   {
-    name: '런던 국회의사당', sub: "Le Parlement de Londres · 1900~1904", hour: 17.9, spawn: [LONDON.x - 60, LONDON.z - 10], face: [LONDON.x - 165, LONDON.z - 20], show: ['london'], spawnY: LONDON.y, pitch: -0.18, dist: 5, fog: [16, 165],
+    name: '런던 국회의사당', sub: "Le Parlement de Londres · 1900~1904", hour: 17.9, spawn: [LONDON.x - 60, LONDON.z - 10], face: [LONDON.x - 165, LONDON.z - 20], show: ['london'], spawnY: LONDON.y, pitch: -0.18, dist: 5, fog: [20, 240],
     bound: rectBound(LONDON.x - 64, LONDON.x - 56, LONDON.z - 27, LONDON.z - 1),
     tour: [
       { p: [LONDON.x - 60, LONDON.z - 10], look: [LONDON.x - 165, LONDON.y + 24, LONDON.z - 30], wait: 10 },
@@ -290,7 +290,10 @@ async function init() {
   for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { if (state.started && !TV) sound.start(); }, true);
 }
 const isNightHour = h => h >= 20.3 || h < 5.6;
-function surfaceAt(x, z) { if (player && player.pos.y > 70) return 'wood'; if (Math.abs(z) < 2.3 && Math.abs(x - riverX(z)) < 11) return 'wood'; return isStreet(x, z) ? 'stone' : 'grass'; }
+// 그림마다 다른 현장음과 발밑 재질
+const AMB = ['harbor', 'pond', 'meadow', 'meadow', 'pond', 'field', 'square', 'garden', 'snow', 'station', 'sea', 'canal', 'canal', 'river', 'thames', 'city', 'thames', 'beach', 'garden', 'garden'];
+const AMB_FLOOR = { snow: 'snow', sea: 'sand', beach: 'sand', harbor: 'wood' };
+function surfaceAt(x, z) { if (player && player.pos.y > 70) return AMB_FLOOR[AMB[state.si]] || 'stone'; if (Math.abs(z) < 2.3 && Math.abs(x - riverX(z)) < 11) return 'wood'; return isStreet(x, z) ? 'stone' : 'grass'; }
 
 // 스테이지 적용 (즉시)
 function applyScene(i) {
@@ -487,12 +490,12 @@ function updateTime(dt) {
   const h = state.hour;
   const e = Math.sin((h - 6) / 12 * Math.PI);
   const dayT = THREE.MathUtils.smoothstep(e, -0.12, 0.18);
-  let duskT = Math.exp(-Math.pow(h - 18.6, 2) / 1.2) + 0.7 * Math.exp(-Math.pow(h - 6.2, 2) / 0.9);
+  let duskT = Math.exp(-Math.pow(h - 18.6, 2) / 2.0) + 0.7 * Math.exp(-Math.pow(h - 6.2, 2) / 0.9);
   if (dayS === null) { dayS = dayT; duskS = duskT; }
   const k = Math.min(1, dt * 1.6);
   dayS += (dayT - dayS) * k; duskS += (duskT - duskS) * k;
   state.day = dayS; state.night = 1 - dayS;
-  state.dusk = Math.min(1, duskS) * (1 - state.night * 0.7);
+  state.dusk = Math.min(1, duskS) * (1 - state.night * 0.35);
   const az = (h - 6) / 12 * Math.PI;
   const sunDir = new THREE.Vector3(Math.cos(az), Math.max(0.05, e) * 0.9 + 0.02, -0.35 - 0.1 * Math.sin(az)).normalize();
   if (e < 0) sunDir.y = e * 0.9;
@@ -808,7 +811,7 @@ function loop(tm) {
   camera.updateMatrixWorld();
   post.mat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse); post.mat.uniforms.uCamW.value.copy(camera.matrixWorld); post.mat.uniforms.uCamPos.value.copy(camera.position);
   if (player) sound.update(dt, {
-    day: state.day, night: state.night,
+    day: state.day, night: state.night, amb: AMB[state.si] || 'garden',
     cafeDist: player.pos.distanceTo(W.cafePos), riverDist: Math.abs(player.pos.x - riverX(player.pos.z)) - 7, fountDist: Math.hypot(player.pos.x, player.pos.z),
     open: player.pos.y < 70 && !isStreet(player.pos.x, player.pos.z),
   });

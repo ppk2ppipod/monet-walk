@@ -73,7 +73,14 @@ class StrokeLayer {
     let l = Math.hypot(tx, ty, tz);
     if (l < 1e-4) { tx = ny; ty = -nx; tz = 0; l = Math.hypot(tx, ty, tz); if (l < 1e-4) { tx = 1; ty = 0; tz = 0; l = 1; } }
     tx /= l; ty /= l; tz /= l;
-    const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
+    let bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
+    // 모네: 한 방향으로 흐르는 긴 획 대신, 방향이 제각각인 짧고 도톰한 색점
+    { const ja = (Math.random() - 0.5) * 1.2, c = Math.cos(ja), sn = Math.sin(ja), ux = tx * c + bx * sn, uy = ty * c + by * sn, uz = tz * c + bz * sn; tx = ux; ty = uy; tz = uz; bx = ny * tz - nz * ty; by = nz * tx - nx * tz; bz = nx * ty - ny * tx; }
+    len *= 0.7; wid = Math.max(wid, len * 0.68);
+    // 색을 섞지 않고 나란히 찍는다: 어두운 곳엔 보라·파랑, 밝은 곳엔 분홍·연노랑 점이 섞여 든다
+    let cr = col.r, cg = col.g, cb = col.b;
+    if (Math.random() < 0.16) { const L = 0.3 * cr + 0.6 * cg + 0.1 * cb, f = L < 0.22 ? [0.36, 0.32, 0.70] : Math.random() < 0.5 ? [1.0, 0.72, 0.78] : [1.0, 0.92, 0.62], k = 0.38; cr += (f[0] - cr) * k; cg += (f[1] - cg) * k; cb += (f[2] - cb) * k; }
+    cr += (1 - cr) * 0.08; cg += (1 - cg) * 0.08; cb += (1 - cb) * 0.09; col = { r: cr, g: cg, b: cb };
     this.m.push(tx * len, ty * len, tz * len, 0, bx * wid, by * wid, bz * wid, 0, nx, ny, nz, 0, px + nx * off, py + ny * off, pz + nz * off, 1);
     this.c.push(col.r, col.g, col.b); this.a.push((Math.random() * 4) | 0);
   }

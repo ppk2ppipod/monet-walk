@@ -8,7 +8,7 @@ import * as T from './textures.js';
 // ---------- 셀 셰이딩 재질 ----------
 let _cel, _brush;
 function celGradient() {
-  if (!_cel) { _cel = new THREE.DataTexture(new Uint8Array([150, 208, 255]), 3, 1, THREE.RedFormat); _cel.minFilter = _cel.magFilter = THREE.NearestFilter; _cel.needsUpdate = true; }
+  if (!_cel) { _cel = new THREE.DataTexture(new Uint8Array([172, 200, 226, 245, 255]), 5, 1, THREE.RedFormat); _cel.minFilter = _cel.magFilter = THREE.LinearFilter; _cel.needsUpdate = true; }
   return _cel;
 }
 const matCache = {};
@@ -166,7 +166,7 @@ export function makeHuman(look) {
   const skeleton = new THREE.Skeleton(bones);
   const skin = new THREE.SkinnedMesh(geo, bodyMaterial()); skin.castShadow = true; skin.receiveShadow = true; skin.frustumCulled = false;
   skin.add(bones[0]); body.add(skin); skin.updateMatrixWorld(true); skin.bind(skeleton);
-  const line = new THREE.SkinnedMesh(geo, outlineMaterial()); line.frustumCulled = false; body.add(line); line.bind(skeleton, skin.bindMatrix);
+  const line = new THREE.SkinnedMesh(geo, outlineMaterial()); line.frustumCulled = false; line.visible = false; body.add(line);   // 모네: 윤곽선 없음 line.bind(skeleton, skin.bindMatrix);
 
   // --- 얼굴·머리카락·모자 (머리뼈에 붙는다) ---
   const head = bones[B.head], hy = 0.085;   // 머리 중심 높이(머리뼈 기준)

@@ -126,21 +126,25 @@ export function makePost(opt = {}) {
           blot=n3(wp*0.9)*0.6+n3(wp*3.1+9.0)*0.4;                 // 물감이 고르지 않게 발린 얼룩
         }
         vec3 col=S(uv);
-        col*=1.0+(blot-0.5)*0.28*kr;
+        col*=1.0+(blot-0.5)*0.14*kr;
         // 너무 날카로운 경계를 살짝 풀어 준다 (물감이 번진 정도)
         float k=clamp(uCanvas,0.0,1.5);
-        vec2 o=px*1.3*uPr;
+        vec2 o=px*1.2*uPr;
         #ifndef LITE
         vec3 soft=(S(uv+o)+S(uv-o)+S(uv+vec2(o.x,-o.y))+S(uv+vec2(-o.x,o.y)))*0.25;
-        col=mix(col,soft,0.5*min(k,1.0));
+        col=mix(col,soft,0.35);
         #endif
+        // 모네: 윤곽선은 없다. 멀수록 푸르스름한 공기에 잠기고, 밝은 빛이 번져 형태의 가장자리가 녹는다.
         float dC=lin(uv);
-        float ex=lin(uv+vec2(px.x*1.5,0.0))+lin(uv-vec2(px.x*1.5,0.0))-2.0*dC;
-        float ey=lin(uv+vec2(0.0,px.y*1.5))+lin(uv-vec2(0.0,px.y*1.5))-2.0*dC;
-        float e=(abs(ex)+abs(ey))/dC;
-        float edge=smoothstep(0.16,0.4,e)*(1.0-smoothstep(70.0,220.0,dC))*step(dC,400.0);
-        vec3 ink=mix(vec3(0.40,0.38,0.60),vec3(0.14,0.15,0.34),uNight);
-        col=mix(col,ink,edge*0.2);
+        vec3 hz=mix(vec3(0.82,0.84,0.93),vec3(0.20,0.22,0.40),uNight);
+        col=mix(col,hz,0.26*smoothstep(14.0,160.0,dC)*step(dC,420.0));
+        #ifndef LITE
+        vec3 gl=vec3(0.0), av=vec3(0.0);
+        for(int i=0;i<8;i++){ float a=float(i)*0.7854+0.3; vec2 q=vec2(cos(a),sin(a))*px*uPr; vec3 s1=S(uv+q*7.0), s2=S(uv+q*18.0); gl+=s1*s1+s2*s2; av+=s1; }
+        gl/=16.0; av/=8.0;
+        col=mix(col,av,0.06);
+        col=1.0-(1.0-col)*(1.0-gl*0.20);
+        #endif
         float L=lum(col);
         col=mix(vec3(L),col,1.18-0.12*k);
         col+=vec3(0.045,0.03,-0.03)*smoothstep(0.5,1.0,L);
@@ -153,28 +157,28 @@ export function makePost(opt = {}) {
         float thread=0.5*(abs(tx)+abs(ty))-0.64;     // 실의 볼록함
         float grain=h2(floor(fc*1.0))-0.5;           // 물감·천의 미세한 입자
         float tex=weave*0.55+thread*0.5+grain*0.35;
-        col*=1.0+tex*0.16*k;
-        col+=tex*0.024*k;
+        col*=1.0+tex*0.07*k;
+        col+=tex*0.012*k;
         // ---- 그런지: 오래된 그림 표면의 얼룩 · 누렇게 뜬 자리 · 물감 갈라짐 · 티끌 (모두 고정) ----
         float stain=vn2(fc*0.006+3.0)*0.6+vn2(fc*0.021+7.0)*0.4;
-        col*=1.0-smoothstep(0.48,0.82,stain)*0.16*k;
-        col=mix(col, col*vec3(1.06,0.98,0.82), smoothstep(0.35,0.75,vn2(fc*0.0045+13.0))*0.3*k);
+        col*=1.0-smoothstep(0.48,0.82,stain)*0.03*k;
+        col=mix(col, col*vec3(1.06,0.98,0.82), smoothstep(0.35,0.75,vn2(fc*0.0045+13.0))*0.0);
         #ifndef LITE
         vec2 cp=fc*0.075+vec2(vn2(fc*0.02),vn2(fc*0.02+9.0))*1.2; vec2 ci=floor(cp), cf=fract(cp); float d1=9.0, d2=9.0;
         for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=vec2(h2(ci+g),h2(ci+g+17.3)); float dd=length(g+o-cf); if(dd<d1){ d2=d1; d1=dd; } else if(dd<d2) d2=dd; }
         float crack=1.0-smoothstep(0.0,0.035,d2-d1);
         float cmask=smoothstep(0.55,0.8,vn2(fc*0.006+21.0));
-        col*=1.0-crack*cmask*0.13*k;
+        col*=1.0-crack*cmask*0.0;
         #endif
-        col*=1.0-step(0.9968,h2(floor(fc*0.5)))*0.3*k;                       // 티끌
+        col*=1.0-step(0.9968,h2(floor(fc*0.5)))*0.0;                       // 티끌
         float edgeWear=smoothstep(0.34,0.5,max(abs(vUv.x-0.5),abs(vUv.y-0.5))+vn2(fc*0.02)*0.05);
-        col=mix(col, col*vec3(0.8,0.75,0.64), edgeWear*0.35*k);              // 가장자리 닳음
+        col=mix(col, col*vec3(0.8,0.75,0.64), edgeWear*0.0);              // 가장자리 닳음
         // ---- 스캔라인 (N 키, 선택) ----
         col*=1.0-uScan*(0.16*(0.5+0.5*sin(fc.y*2.094))+0.03*sin(fc.y*0.05));
         // ---- 오래된 유화의 색감: 검정이 살짝 뜨고, 누런 바니시가 얹힌다 ----
         col=col*(0.94-0.06*k)+0.05+0.03*k;
-        col*=mix(vec3(1.0),vec3(1.0,0.975,0.90),0.55*k);
-        vec2 vv=vUv-0.5; col*=1.0-dot(vv,vv)*(0.4+0.25*k);
+        col*=vec3(1.0,0.995,0.98);
+        vec2 vv=vUv-0.5; col*=1.0-dot(vv,vv)*0.16;
         gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
       }`,
   });

@@ -44,7 +44,7 @@ export function paint(ctx, W, H, o, r) {
     let a = ang + (r() - 0.5) * spread * Math.PI;
     if (flow) a += Math.sin((x / W) * Math.PI * 2 * flow + Math.cos((y / H) * Math.PI * 2 * flow) * 2.0) * 1.1;
     if (o.angleFn) a = o.angleFn(x, y) + (r() - 0.5) * spread * Math.PI;
-    const l = len[0] + r() * (len[1] - len[0]), w = wid[0] + r() * (wid[1] - wid[0]);
+    const l = (len[0] + r() * (len[1] - len[0])) * 0.5, w = (wid[0] + r() * (wid[1] - wid[0])) * 1.3;   // 모네: 짧고 도톰하게
     ctx.strokeStyle = jitter(colors[(r() * colors.length) | 0], jit, r);
     ctx.globalAlpha = al[0] + r() * (al[1] - al[0]);
     ctx.lineWidth = w;
@@ -162,29 +162,10 @@ function blade(ctx, x0, y0, x1, y1, bend, w, col, a = 1) {
   ctx.globalAlpha = 1;
 }
 export function grassTuftTex() {
-  return alphaCanvas('grass', 128, (ctx, S, r) => {
-    const cols = ['#6fa040', '#4f8a3a', '#9cc458', '#3f7048', '#b8c860', '#5c8c6a', '#7fb04a'];
-    for (let i = 0; i < 46; i++) {
-      const x0 = S / 2 + (r() - 0.5) * S * 0.6, h = S * (0.4 + r() * 0.55);
-      const x1 = x0 + (r() - 0.5) * S * 0.5;
-      blade(ctx, x0, S, x1, S - h, (r() - 0.5) * 20, 3 + r() * 4, cols[(r() * cols.length) | 0]);
-    }
-  });
+  return alphaCanvas('grassM', 128, (ctx, S, r) => dabClump(ctx, S, r, ['#8ab868', '#6aa060', '#a8cc78', '#7ab090', '#c0d488', '#98c0a0', '#b8c8e0'], [], 0, { top: 0.5, leaves: 70 }));
 }
 export function wildflowerTex() {
-  return alphaCanvas('wildflower', 128, (ctx, S, r) => {
-    const cols = ['#6fa040', '#4f8a3a', '#9cc458', '#3f7048'];
-    for (let i = 0; i < 30; i++) {
-      const x0 = S / 2 + (r() - 0.5) * S * 0.6, h = S * (0.35 + r() * 0.5), x1 = x0 + (r() - 0.5) * S * 0.4;
-      blade(ctx, x0, S, x1, S - h, (r() - 0.5) * 16, 3 + r() * 3, cols[(r() * cols.length) | 0]);
-    }
-    const fl = ['#e8403a', '#f4f0e0', '#f2d040', '#d8483a', '#8a6ad0', '#f6f0f8'];
-    for (let i = 0; i < 9; i++) {
-      const x = S * 0.2 + r() * S * 0.6, y = S * 0.1 + r() * S * 0.45;
-      ctx.fillStyle = fl[(r() * fl.length) | 0];
-      for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(x + (r() - 0.5) * 8, y + (r() - 0.5) * 8, 3 + r() * 3, 0, 7); ctx.fill(); }
-    }
-  });
+  return alphaCanvas('wildflowerM', 128, (ctx, S, r) => dabClump(ctx, S, r, ['#8ab868', '#6aa060', '#a8cc78', '#7ab090', '#c0d488', '#98c0a0', '#b8c8e0'], ['#f08a80', '#fbf4e8', '#f6e080', '#f4b0c8', '#b0a0e8', '#ffffff'], 16, { top: 0.52, low: 0.4, leaves: 70 }));
 }
 export function wheatTex() {
   return alphaCanvas('wheat', 128, (ctx, S, r) => {
@@ -198,22 +179,7 @@ export function wheatTex() {
   });
 }
 export function irisTex() {
-  return alphaCanvas('iris', 128, (ctx, S, r) => {
-    const g = ['#3f7a4a', '#2f6a48', '#5a9050', '#2a5a52'];
-    for (let i = 0; i < 26; i++) {
-      const x0 = S / 2 + (r() - 0.5) * S * 0.5, h = S * (0.4 + r() * 0.55), x1 = x0 + (r() - 0.5) * S * 0.35;
-      blade(ctx, x0, S, x1, S - h, (r() - 0.5) * 14, 4 + r() * 4, g[(r() * g.length) | 0]);
-    }
-    const p = ['#4a4ab8', '#6a58c8', '#3a3a98', '#8a78d8', '#2a3a8a'];
-    for (let i = 0; i < 7; i++) {
-      const x = S * 0.2 + r() * S * 0.6, y = S * 0.1 + r() * S * 0.35;
-      for (let k = 0; k < 6; k++) {
-        ctx.fillStyle = p[(r() * p.length) | 0];
-        ctx.beginPath(); ctx.ellipse(x + (r() - 0.5) * 12, y + (r() - 0.5) * 12, 5 + r() * 4, 3 + r() * 3, r() * 3, 0, 7); ctx.fill();
-      }
-      ctx.fillStyle = '#f0d040'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
-    }
-  });
+  return alphaCanvas('irisM', 128, (ctx, S, r) => dabClump(ctx, S, r, ['#6aa878', '#5a9a80', '#88b888', '#7ab0a0', '#a0c890'], ['#9a8ad8', '#b8a4e8', '#7a78c8', '#d0c0f0', '#a890d0', '#e8d8f8', '#8a98e0'], 46, { top: 0.8, low: 0.4 }));
 }
 // 해바라기 아틀라스: 좌상=꽃머리, 우상=잎, 아래=줄기
 export function sunflowerAtlas() {
@@ -353,24 +319,15 @@ export function strokeAtlas() {
   if (_atlas) return _atlas;
   const W = 1024, H = 256, c = canvas(W, H), ctx = c.getContext('2d'), r = rand(77);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.lineCap = 'round';
+  // 모네: 붓털 결이 선 긴 획이 아니라, 붓끝으로 톡톡 찍은 도톰하고 부드러운 색점
   for (let s = 0; s < 4; s++) {
-    const x0 = s * 256, nb = 13 + ((r() * 7) | 0);
+    const x0 = s * 256, cx = x0 + 128, cy = H / 2, tilt = (r() - 0.5) * 0.5;
     ctx.save(); ctx.beginPath(); ctx.rect(x0 + 3, 0, 250, H); ctx.clip();
-    for (let i = 0; i < nb; i++) {
-      const fy = (i + 0.5) / nb, y = H * (0.12 + fy * 0.76) + (r() - 0.5) * 5, edge = Math.abs(fy - 0.5) * 2;
-      const xs = x0 + 12 + r() * 22 + edge * edge * 34, xe = x0 + 244 - r() * 34 - edge * edge * 30;
-      const g = Math.round(140 + r() * 115);
-      ctx.strokeStyle = `rgb(${g},${g},${g})`; ctx.lineWidth = H * 0.76 / nb * 1.7;
-      const wob = (r() - 0.5) * 10;
-      ctx.beginPath(); ctx.moveTo(xs, y); ctx.bezierCurveTo(xs + (xe - xs) * 0.33, y + wob, xs + (xe - xs) * 0.66, y - wob, xe, y + (r() - 0.5) * 6); ctx.stroke();
-      if (r() < 0.3) { // 마른 붓 틈
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5 + r() * 2.5; const gx = xs + (xe - xs) * (0.45 + r() * 0.4);
-        ctx.beginPath(); ctx.moveTo(gx, y + 4); ctx.lineTo(xe + 12, y + 4 + (r() - 0.5) * 4); ctx.stroke();
-      }
-    }
-    for (let i = 0; i < 5; i++) { // 붓을 댄 자리에 뭉친 물감
-      const g = 235 + r() * 20; ctx.fillStyle = `rgb(${g},${g},${g})`;
-      ctx.beginPath(); ctx.ellipse(x0 + 30 + r() * 40, H * (0.25 + r() * 0.5), 10 + r() * 12, 6 + r() * 8, r() * 3, 0, 7); ctx.fill();
+    for (let i = 0, nb = 16 + ((r() * 6) | 0); i < nb; i++) {
+      const t = (i / (nb - 1)) * 2 - 1, u = t * 78 + (r() - 0.5) * 16, v = Math.sin(t * 1.6 + s) * 14 + (r() - 0.5) * 34;
+      const x = cx + u * Math.cos(tilt) - v * Math.sin(tilt), y = cy + u * Math.sin(tilt) + v * Math.cos(tilt);
+      const rad = (34 + r() * 26) * (1 - 0.45 * t * t), g = Math.round(205 + r() * 50);
+      ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.beginPath(); ctx.ellipse(x, y, rad * (1.1 + r() * 0.4), rad * (0.75 + r() * 0.3), tilt + (r() - 0.5), 0, 7); ctx.fill();
     }
     ctx.restore();
   }
@@ -379,13 +336,13 @@ export function strokeAtlas() {
   for (let i = 0; i < W * H; i++) h0[i] = d[i * 4] / 255;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // 살짝 번지게
     let a = 0, n = 0;
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; a += h0[Y * W + X]; n++; }
+    for (let j = -4; j <= 4; j += 2) for (let i = -4; i <= 4; i += 2) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; a += h0[Y * W + X]; n++; }
     h[y * W + x] = a / n;
   }
   const nc = canvas(W, H), nctx = nc.getContext('2d'), nimg = nctx.createImageData(W, H), nd = nimg.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xl = h[y * W + Math.max(0, x - 1)], xr = h[y * W + Math.min(W - 1, x + 1)], yu = h[Math.max(0, y - 1) * W + x], yd = h[Math.min(H - 1, y + 1) * W + x];
-    let nx = (xl - xr) * 3.2, ny = (yd - yu) * 3.2, nz = 1; const l = Math.hypot(nx, ny, nz);
+    let nx = (xl - xr) * 1.3, ny = (yd - yu) * 1.3, nz = 1; const l = Math.hypot(nx, ny, nz);
     nd[i * 4] = (nx / l * 0.5 + 0.5) * 255; nd[i * 4 + 1] = (ny / l * 0.5 + 0.5) * 255; nd[i * 4 + 2] = (nz / l * 0.5 + 0.5) * 255; nd[i * 4 + 3] = 255;
     const v = Math.min(255, h[i] * 255 * 1.25); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
   }
@@ -397,13 +354,13 @@ export function strokeAtlas() {
 // 붓자국은 바탕과 같은 방식으로 빛을 받되, 물감 두께가 보이도록 단계가 더 촘촘한 명암을 쓴다
 let _sg;
 function softGradient() {
-  if (!_sg) { _sg = new THREE.DataTexture(new Uint8Array([55, 85, 120, 160, 200, 232, 250, 255]), 8, 1, THREE.RedFormat); _sg.minFilter = _sg.magFilter = THREE.LinearFilter; _sg.needsUpdate = true; }
+  if (!_sg) { _sg = new THREE.DataTexture(new Uint8Array([128, 156, 182, 205, 224, 240, 250, 255]), 8, 1, THREE.RedFormat); _sg.minFilter = _sg.magFilter = THREE.LinearFilter; _sg.needsUpdate = true; }
   return _sg;
 }
 // 붓자국용 머티리얼: 색은 조각마다(instanceColor), 모양은 알파, 두께는 노멀맵 → 빛을 받으면 물감 결이 살아난다
 export function strokeMaterial(o = {}) {
   const { alpha, normal } = strokeAtlas();
-  const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: softGradient(), alphaMap: alpha, alphaTest: 0.4, normalMap: normal, normalScale: new THREE.Vector2(2.4, 2.4), ...o });
+  const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: softGradient(), alphaMap: alpha, alphaTest: 0.4, normalMap: normal, normalScale: new THREE.Vector2(0.7, 0.7), ...o });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = 'attribute float aAtlas;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
       #ifdef USE_ALPHAMAP
@@ -416,10 +373,9 @@ export function strokeMaterial(o = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
       float paintH = texture2D( alphaMap, vAlphaMapUv ).g;
       float bristle = smoothstep(0.38, 0.95, paintH);
-      diffuseColor.rgb *= 0.58 + 0.62 * bristle;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3,0.5,0.2))), 0.25 * (1.0 - bristle));`);
+      diffuseColor.rgb *= 0.92 + 0.12 * bristle;`);
   };
-  m.customProgramCacheKey = () => 'stroke2';
+  m.customProgramCacheKey = () => 'strokeMonet';
   return m;
 }
 
@@ -428,28 +384,19 @@ let _baked;
 export function strokeMaterialBaked() {
   if (_baked) return _baked;
   const { alpha, normal } = strokeAtlas();
-  const m = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: softGradient(), alphaMap: alpha, alphaTest: 0.4, normalMap: normal, normalScale: new THREE.Vector2(2.0, 2.0), side: THREE.DoubleSide });
+  const m = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: softGradient(), alphaMap: alpha, alphaTest: 0.4, normalMap: normal, normalScale: new THREE.Vector2(0.6, 0.6), side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
       float paintH = texture2D( alphaMap, vAlphaMapUv ).g;
       float bristle = smoothstep(0.38, 0.95, paintH);
-      diffuseColor.rgb *= 0.6 + 0.6 * bristle;`);
+      diffuseColor.rgb *= 0.92 + 0.12 * bristle;`);
   };
-  m.customProgramCacheKey = () => 'strokeBaked';
+  m.customProgramCacheKey = () => 'strokeBakedMonet';
   return (_baked = m);
 }
 
 export function poppyTex() {
-  return alphaCanvas('poppy', 128, (ctx, S, r) => {
-    const g = ['#5a9040', '#3f7a3a', '#7aa84a', '#2f6a40'];
-    for (let i = 0; i < 26; i++) { const x0 = S / 2 + (r() - 0.5) * S * 0.6, h = S * (0.35 + r() * 0.5); blade(ctx, x0, S, x0 + (r() - 0.5) * S * 0.4, S - h, (r() - 0.5) * 16, 3 + r() * 3, g[(r() * g.length) | 0]); }
-    const red = ['#e03020', '#f04a2a', '#c82018', '#f06a3a'];
-    for (let i = 0; i < 8; i++) {
-      const x = S * 0.15 + r() * S * 0.7, y = S * 0.08 + r() * S * 0.45;
-      for (let k = 0; k < 4; k++) { ctx.fillStyle = red[(r() * red.length) | 0]; ctx.beginPath(); ctx.ellipse(x + (r() - 0.5) * 10, y + (r() - 0.5) * 8, 7 + r() * 5, 5 + r() * 4, r() * 3, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#2a1a1a'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill();
-    }
-  });
+  return alphaCanvas('poppyM', 128, (ctx, S, r) => dabClump(ctx, S, r, ['#7ab070', '#5f9a68', '#98c080', '#6aa888', '#b0cc88', '#8ab0a0'], ['#e8402a', '#f05a38', '#d83020', '#f47a50', '#f08a70'], 22, { top: 0.62, low: 0.45, leaves: 80 }));
 }
 
 // =====================================================================
@@ -479,14 +426,8 @@ Object.assign(P, {
   cloth: ['#f6f2ea', '#fbf8f2', '#e8e4dc', '#f0ece8'],
 });
 // 꽃 포기: 잎 + 주어진 색의 꽃 터치
-export function flowerTex(key, cols, leaf = ['#5a9040', '#3f7a3a', '#7aa84a', '#4a8a5a']) {
-  return alphaCanvas('flower' + key, 128, (ctx, S, r) => {
-    for (let i = 0; i < 26; i++) { const x0 = S / 2 + (r() - 0.5) * S * 0.6, h = S * (0.3 + r() * 0.45); blade(ctx, x0, S, x0 + (r() - 0.5) * S * 0.4, S - h, (r() - 0.5) * 16, 3 + r() * 3, leaf[(r() * leaf.length) | 0]); }
-    for (let i = 0; i < 16; i++) {
-      const x = S * 0.12 + r() * S * 0.76, y = S * 0.08 + r() * S * 0.5;
-      for (let k = 0; k < 4; k++) { ctx.fillStyle = cols[(r() * cols.length) | 0]; ctx.beginPath(); ctx.ellipse(x + (r() - 0.5) * 9, y + (r() - 0.5) * 8, 5 + r() * 5, 4 + r() * 4, r() * 3, 0, 7); ctx.fill(); }
-    }
-  });
+export function flowerTex(key, cols, leaf = ['#7ab070', '#5f9a68', '#98c080', '#6aa888', '#b0cc88', '#8ab0a0']) {
+  return alphaCanvas('flowerM' + key, 128, (ctx, S, r) => dabClump(ctx, S, r, leaf, cols.concat(['#ffffff', '#fbeef0']), 60, { top: 0.74, low: 0.25 }));
 }
 // 수련 잎: 동글납작한 잎 몇 장 + 분홍·흰 꽃
 export function lilyTex() {
@@ -507,4 +448,13 @@ export function cloudTex() {
       g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
     }
   });
+}
+
+// ---------- 모네식 풀·꽃: 잎을 한 올씩 긋지 않는다. 짧은 색점을 수북이 찍어 덩어리로 보이게 한다 ----------
+function dabClump(ctx, S, r, leaf, flow, nf, o = {}) {
+  const top = o.top ?? 0.72, dab = (x, y, rx, ry, a, col, al) => { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, a, 0, 7); ctx.fill(); };
+  const at = (lo, hi) => { const h = lo + r() * (hi - lo), hw = 0.47 * Math.sqrt(Math.max(0.02, 1 - Math.pow(h / (top + 0.04), 2))); return [S * (0.5 + (r() * 2 - 1) * hw), S * (1 - h)]; };
+  for (let i = 0, n = o.leaves ?? 95; i < n; i++) { const [x, y] = at(0, top * (0.55 + 0.45 * r())); dab(x, y, 3.5 + r() * 4.5, 2.2 + r() * 2.2, -1.57 + (r() - 0.5) * 1.5, leaf[(r() * leaf.length) | 0], 0.85 + r() * 0.15); }
+  for (let i = 0; i < nf; i++) { const [x, y] = at(top * (o.low ?? 0.3), top); dab(x, y, 3.2 + r() * 3.6, 2.8 + r() * 3, r() * 3, flow[(r() * flow.length) | 0], 0.9 + r() * 0.1); }
+  ctx.globalAlpha = 1;
 }
