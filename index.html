@@ -106,6 +106,9 @@
 
   /* 가로 고정이 안 되는 기기(아이폰 등): 화면 전체를 90도 돌려 가로로 그린다 */
   body.rot { position:fixed; top:0; left:0; transform-origin:top left; transform:rotate(90deg) translateY(-100%); }
+  /* 돌려 그릴 때는 여백도 함께 돈다: 가로 화면의 왼쪽 = 폰의 위(상태 표시줄·카메라 자리), 아래 = 폰의 왼쪽 */
+  body.rot { --sl:env(safe-area-inset-top, 0px); --st:env(safe-area-inset-right, 0px); --sb:env(safe-area-inset-left, 0px); }
+  body.rot #c { position:absolute; }
   @media (max-width:520px) { .sw { font-size:14px; } #sceneBar button { font-size:15px; padding:10px 12px; } }
 </style>
 </head>

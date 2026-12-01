@@ -35,16 +35,32 @@ post.mat.uniforms.tColor.value = rt.texture; post.mat.uniforms.tDepth.value = rt
 let paintT = 1, lastPaintMode = -1, scanOn = false;
 // 가로 고정이 안 되는 기기(아이폰 등): '전체화면·가로' 스위치가 켜져 있고 화면이 세로면, 화면 전체를 90도 돌려 가로로 그린다
 let fsWanted = false;
+// 실제로 보이는 화면 크기. 아이폰은 홈 화면 앱(전체화면)에서 innerHeight가 실제 화면보다 작게 나올 때가 있어
+// 그대로 쓰면 돌려 그린 화면 아래에 빈 띠가 남는다 → 화면을 꽉 채운 기준 상자와 기기 화면 크기로 바로잡는다.
+const vpProbe = document.createElement('div');
+vpProbe.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1';
+document.documentElement.appendChild(vpProbe);
+let vpW = innerWidth, vpH = innerHeight;
+function vpSize() {
+  const r = vpProbe.getBoundingClientRect();
+  let w = Math.max(r.width, innerWidth, document.documentElement.clientWidth), h = Math.max(r.height, innerHeight, document.documentElement.clientHeight);
+  if (navigator.standalone && window.screen) {                 // 홈 화면 앱: 상태 표시줄 아래까지 화면 전체가 앱의 것
+    const sl = Math.max(screen.width, screen.height), ss = Math.min(screen.width, screen.height);
+    if (h >= w) { h = Math.max(h, sl); w = Math.max(w, ss); } else { w = Math.max(w, sl); h = Math.max(h, ss); }
+  }
+  vpW = Math.round(w); vpH = Math.round(h);
+}
 function updateRot() {
-  const want = fsWanted && innerHeight > innerWidth, b = document.body;
+  vpSize();
+  const want = fsWanted && vpH > vpW, b = document.body;
   b.classList.toggle('rot', want);
-  b.style.width = want ? innerHeight + 'px' : ''; b.style.height = want ? innerWidth + 'px' : '';
+  b.style.width = want ? vpH + 'px' : ''; b.style.height = want ? vpW + 'px' : '';
 }
 function resize() {
   // TV: 내부 해상도를 가로 약 960픽셀로 고정해 부담을 줄인다
-  const pr = TV ? Math.min(1, 960 / innerWidth) : Math.min(window.devicePixelRatio, QUALITY[qi].pr);
   updateRot();
-  const rot = document.body.classList.contains('rot'), vw = rot ? innerHeight : innerWidth, vh = rot ? innerWidth : innerHeight;
+  const pr = TV ? Math.min(1, 960 / vpW) : Math.min(window.devicePixelRatio, QUALITY[qi].pr);
+  const rot = document.body.classList.contains('rot'), vw = rot ? vpH : vpW, vh = rot ? vpW : vpH;
   renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false);
   const w = Math.floor(vw * pr), h = Math.floor(vh * pr);
   rt.setSize(w, h); rtOld.setSize(w, h); post.mat.uniforms.uRes.value.set(w, h);
@@ -56,6 +72,9 @@ function resize() {
 const CANVAS = [['끔', 0], ['약하게', 0.5], ['보통', 1], ['진하게', 1.5]];
 let ci = 1;
 addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => resize());
+// 아이폰은 화면 크기가 바뀌어도 알려 주지 않을 때가 있어, 가끔 직접 재 보고 달라졌으면 다시 맞춘다
+setInterval(() => { const w = vpW, h = vpH; vpSize(); if (w !== vpW || h !== vpH) resize(); }, 700);
 
 // ---------- 빛 ----------
 const hemi = new THREE.HemisphereLight(0x9fb4e8, 0x6a5a30, 1.2); scene.add(hemi);
