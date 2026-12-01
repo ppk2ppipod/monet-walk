@@ -179,6 +179,37 @@
   addEventListener('pageshow', function (e) { if (e.persisted) check(); });
 })();
 </script>
+<script>
+/* 화면 꺼짐 방지: 가만히 켜 두고 감상하는 동안 폰·태블릿이 자동으로 잠기지 않게 한다 */
+(function () {
+  var lock = null, vid = null, want = true;
+  function viaVideo() {            // 화면 켜짐 유지 기능이 없는 구형 브라우저: 보이지 않는 작은 영상을 계속 재생해 둔다
+    try {
+      if (!vid) {
+        var c = document.createElement('canvas'); c.width = c.height = 2;
+        var x = c.getContext('2d'), n = 0; setInterval(function () { x.fillStyle = (n++ % 2) ? '#000' : '#010101'; x.fillRect(0, 0, 2, 2); }, 500);
+        vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+        vid.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1';
+        vid.srcObject = c.captureStream(2); document.body.appendChild(vid);
+      }
+      var p = vid.play(); if (p && p.catch) p.catch(function () { });
+    } catch (e) { }
+  }
+  function keep() {
+    if (!want || document.hidden) return;
+    if ('wakeLock' in navigator) {
+      if (lock) return;
+      navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () { viaVideo(); });
+    } else viaVideo();
+  }
+  // 탭을 떠나면 브라우저가 풀어 버리므로 돌아올 때마다, 그리고 화면을 건드릴 때마다 다시 건다
+  document.addEventListener('visibilitychange', keep);
+  ['pageshow', 'focus', 'pointerdown', 'touchend', 'keydown', 'click'].forEach(function (ev) { addEventListener(ev, keep, true); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', keep); else keep();
+  setInterval(keep, 20000);
+  window.__awake = function () { return { api: 'wakeLock' in navigator, held: !!lock, video: !!vid }; };
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
